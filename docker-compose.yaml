@@ -1,0 +1,21 @@
+name: citibike-local
+services:
+  airflow:
+    build: .
+    command: standalone
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${AIRFLOW_UI_PORT:-8080}:8080"
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+      AIRFLOW__CORE__FERNET_KEY: "${FERNET_KEY:?Set FERNET_KEY in .env}"
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/citibike/dags
+      DATABRICKS_JOB_ID: "${DATABRICKS_JOB_ID:?Set a numeric job ID in .env}"
+      DATABRICKS_CONN_ID: "${DATABRICKS_CONN_ID:-databricks_default}"
+      CITIBIKE_SCHEDULE: "${CITIBIKE_SCHEDULE:-*/15 * * * *}"
+    volumes:
+      - airflow-home:/opt/airflow
+      - ./dags:/opt/citibike/dags:ro
+volumes:
+  airflow-home:
